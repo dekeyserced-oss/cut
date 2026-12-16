@@ -37,6 +37,12 @@ export function isErr<T>(r: Result<T>): r is Err {
 export function normalizeUrl(raw: string): Result<string> {
   let url = raw.trim();
   if (!url) return { error: "Enter a destination URL." };
+  // Phone links: "tel:+49 6195 677 2200" -> "tel:+4961956772200"
+  if (/^tel:/i.test(url)) {
+    const num = url.slice(4).replace(/[\s().\/-]/g, "");
+    if (!/^\+?\d{4,20}$/.test(num)) return { error: "That doesn't look like a valid phone number." };
+    return { value: "tel:" + num };
+  }
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
   try {
     new URL(url);
